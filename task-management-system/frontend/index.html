@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow — Task Management System</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <nav class="navbar">
+    <div class="logo">✅ TaskFlow</div>
+    <ul class="nav-links">
+      <li><a href="#dashboard">Dashboard</a></li>
+      <li><a href="#board">Board</a></li>
+      <li><a href="#my-tasks">My Tasks</a></li>
+      <li><a href="#team">Team</a></li>
+      <li><a href="#reports">Reports</a></li>
+    </ul>
+    <div class="nav-right">
+      <button type="button" class="btn-notif" onclick="toggleNotifications()">🔔 <span id="notif-count">0</span></button>
+      <img src="avtarr.png" alt="user-avatar" class="avatar" />
+      <button type="button" class="btn-logout" onclick="logout()">Logout</button>
+    </div>
+  </nav>
+
+  <section class="dashboard" id="dashboard">
+    <div class="dashboard-header">
+      <h1>Good Morning, Alex 👋</h1>
+      <p class="date-text" id="current-date"></p>
+    </div>
+
+    <div class="summary-cards">
+      <div class="card card-total">
+        <div class="card-icon">📋</div>
+        <div class="card-info">
+          <span class="card-label">Total Tasks</span>
+          <span class="card-value" id="total-tasks">0</span>
+        </div>
+      </div>
+      <div class="card card-progress">
+        <div class="card-icon">🔄</div>
+        <div class="card-info">
+          <span class="card-label">In Progress</span>
+          <span class="card-value" id="in-progress-count">0</span>
+        </div>
+      </div>
+      <div class="card card-done">
+        <div class="card-icon">✅</div>
+        <div class="card-info">
+          <span class="card-label">Completed</span>
+          <span class="card-value" id="completed-count">0</span>
+        </div>
+      </div>
+      <div class="card card-overdue">
+        <div class="card-icon">⚠️</div>
+        <div class="card-info">
+          <span class="card-label">Overdue</span>
+          <span class="card-value" id="overdue-count">0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="progress-section">
+      <h2 class="section-title">Overall Progress</h2>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <span id="progress-text">0% Complete</span>
+    </div>
+  </section>
+
+  <section class="board-section" id="board">
+    <div class="board-header">
+      <h2 class="section-title">Task Board</h2>
+      <button type="button" class="btn-primary" onclick="openAddTask()">+ Add Task</button>
+    </div>
+    <div class="kanban-board">
+      <div class="kanban-col" id="col-todo">
+        <div class="col-header col-todo-header">
+          <span>📝 To Do</span>
+          <span class="col-count" id="todo-count">0</span>
+        </div>
+        <div class="task-list" id="list-todo"></div>
+      </div>
+      <div class="kanban-col" id="col-inprogress">
+        <div class="col-header col-progress-header">
+          <span>🔄 In Progress</span>
+          <span class="col-count" id="progress-count">0</span>
+        </div>
+        <div class="task-list" id="list-inprogress"></div>
+      </div>
+      <div class="kanban-col" id="col-review">
+        <div class="col-header col-review-header">
+          <span>👀 In Review</span>
+          <span class="col-count" id="review-count">0</span>
+        </div>
+        <div class="task-list" id="list-review"></div>
+      </div>
+      <div class="kanban-col" id="col-done">
+        <div class="col-header col-done-header">
+          <span>✅ Done</span>
+          <span class="col-count" id="done-count">0</span>
+        </div>
+        <div class="task-list" id="list-done"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="my-tasks-section" id="my-tasks">
+    <h2 class="section-title">My Tasks</h2>
+    <div class="filters">
+      <selected id="filter-status" onchange="filterTasks()">
+        <option value="all">All Status</option>
+        <option value="todo">To Do</option>
+        <option value="inprogress">In Progress</option>
+        <option value="review">In Review</option>
+        <option value="done">Done</option>
+      </selected>
+      <selected id="filter-priority" onchange="filterTasks()">
+        <option value="all">All Priority</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </selected>
+      <input type="text" id="search-task" placeholder="Search tasks..." oninput="filterTasks()" />
+    </div>
+    <div class="tasks-table-wrap">
+      <table class="tasks-table" id="tasks-table">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Project</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Due Date</th>
+            <th>Assignee</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="tasks-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="team-section" id="team">
+    <h2 class="section-title">Team Members</h2>
+    <div class="team-grid" id="team-grid"></div>
+  </section>
+
+  <section class="reports-section" id="reports">
+    <h2 class="section-title">Reports</h2>
+    <canvas id="reportsChart" width="860" height="260"></canvas>
+  </section>
+
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <section class="newsletter-section">
+    <h2>Get Weekly Task Digest</h2>
+    <p>Receive a summary of your team's progress every Monday.</p>
+    <div class="newsletter-form">
+      <input type="email" id="digest-email" placeholder="your@email.com" />
+      <button type="button" onclick="subscribeDigest()">Subscribe</button>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <p>&copy 2024 TaskFlow. All rights reserved. | Built for productive teams.</p>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
